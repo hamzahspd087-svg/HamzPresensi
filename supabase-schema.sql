@@ -67,6 +67,9 @@ CREATE TABLE penilaian_sumatif (
   teknik TEXT NOT NULL CHECK (teknik IN ('Tes Tertulis', 'Kinerja', 'Proyek')),
   nilai INTEGER NOT NULL,
   nilai_remedial INTEGER,
+  jumlah_soal INTEGER,
+  bobot_soal JSONB,
+  skor_detail JSONB,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 

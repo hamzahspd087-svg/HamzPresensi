@@ -168,6 +168,9 @@ export interface Database {
           teknik: 'Tes Tertulis' | 'Kinerja' | 'Proyek'
           nilai: number
           nilai_remedial: number | null
+          jumlah_soal: number | null
+          bobot_soal: Json | null
+          skor_detail: Json | null
           created_at: string
         }
         Insert: {
@@ -178,6 +181,9 @@ export interface Database {
           teknik: 'Tes Tertulis' | 'Kinerja' | 'Proyek'
           nilai: number
           nilai_remedial?: number | null
+          jumlah_soal?: number | null
+          bobot_soal?: Json | null
+          skor_detail?: Json | null
           created_at?: string
         }
         Update: {
@@ -188,6 +194,9 @@ export interface Database {
           teknik?: 'Tes Tertulis' | 'Kinerja' | 'Proyek'
           nilai?: number
           nilai_remedial?: number | null
+          jumlah_soal?: number | null
+          bobot_soal?: Json | null
+          skor_detail?: Json | null
           created_at?: string
         }
       }

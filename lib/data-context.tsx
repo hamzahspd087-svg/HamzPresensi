@@ -19,7 +19,7 @@ export type Siswa = { id: string; name: string; nisn: string; kelasId: string; j
 export type TujuanPembelajaran = { id: string; name: string; kktp: number };
 export type Kehadiran = { id: string; date: string; siswaId: string; status: 'Hadir' | 'Izin' | 'Sakit' | 'Alpa' | 'Bolos'; keterangan: string; semesterId: string };
 export type PenilaianFormatif = { id: string; siswaId: string; semesterId: string; tpId: string; teknik: 'Observasi' | 'CATs' | 'Exit Ticket'; nilai: 'SB' | 'B' | 'C' | 'PB'; umpanBalik?: string; halPenting?: string; halBingung?: string };
-export type PenilaianSumatif = { id: string; siswaId: string; semesterId: string; tpId: string; teknik: 'Tes Tertulis' | 'Kinerja' | 'Proyek'; nilai: number; nilaiRemedial?: number };
+export type PenilaianSumatif = { id: string; siswaId: string; semesterId: string; tpId: string; teknik: 'Tes Tertulis' | 'Kinerja' | 'Proyek'; nilai: number; nilaiRemedial?: number; jumlahSoal?: number; bobotSoal?: any; skorDetail?: any };
 export type Jurnal = { id: string; date: string; type: 'Mengajar' | 'Refleksi'; content: string; semesterId: string };
 
 type AppData = {
@@ -66,7 +66,7 @@ type DataContextType = {
   savePenilaianFormatifBatch: (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianFormatif['teknik'], nilai: PenilaianFormatif['nilai'], umpanBalik?: string, halPenting?: string, halBingung?: string }[]) => Promise<void>;
   addPenilaianSumatif: (siswaId: string, tpId: string, teknik: PenilaianSumatif['teknik'], nilai: number) => Promise<void>;
   updatePenilaianSumatif: (id: string, updates: Partial<PenilaianSumatif>) => Promise<void>;
-  savePenilaianSumatifBatch: (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianSumatif['teknik'], nilai: number, nilaiRemedial?: number }[]) => Promise<void>;
+  savePenilaianSumatifBatch: (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianSumatif['teknik'], nilai: number, nilaiRemedial?: number, jumlahSoal?: number, bobotSoal?: any, skorDetail?: any }[]) => Promise<void>;
   addJurnal: (date: string, type: Jurnal['type'], content: string) => Promise<void>;
   updateJurnal: (id: string, updates: Partial<Jurnal>) => Promise<void>;
   deleteKelas: (id: string) => Promise<void>;
@@ -118,7 +118,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         tujuanPembelajaran: (tps || []).map(t => ({ id: t.id, name: t.name, kktp: t.kktp })),
         kehadiran: (kehadiran || []).map(k => ({ id: k.id, date: k.date, siswaId: k.siswa_id, status: k.status, keterangan: k.keterangan || '', semesterId: k.semester_id })),
         penilaianFormatif: (formatif || []).map(f => ({ id: f.id, siswaId: f.siswa_id, semesterId: f.semester_id, tpId: f.tp_id, teknik: f.teknik, nilai: f.nilai, umpanBalik: f.umpan_balik || undefined, halPenting: f.hal_penting || undefined, halBingung: f.hal_bingung || undefined })),
-        penilaianSumatif: (sumatif || []).map(s => ({ id: s.id, siswaId: s.siswa_id, semesterId: s.semester_id, tpId: s.tp_id, teknik: s.teknik, nilai: s.nilai, nilaiRemedial: s.nilai_remedial || undefined })),
+        penilaianSumatif: (sumatif || []).map(s => ({ id: s.id, siswaId: s.siswa_id, semesterId: s.semester_id, tpId: s.tp_id, teknik: s.teknik, nilai: s.nilai, nilaiRemedial: s.nilai_remedial || undefined, jumlahSoal: s.jumlah_soal || undefined, bobotSoal: s.bobot_soal, skorDetail: s.skor_detail })),
         jurnal: (jurnal || []).map(j => ({ id: j.id, date: j.date, type: j.type, content: j.content, semesterId: j.semester_id })),
       });
     } catch (error) {
@@ -363,7 +363,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const savePenilaianSumatifBatch = async (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianSumatif['teknik'], nilai: number, nilaiRemedial?: number }[]) => {
+  const savePenilaianSumatifBatch = async (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianSumatif['teknik'], nilai: number, nilaiRemedial?: number, jumlahSoal?: number, bobotSoal?: any, skorDetail?: any }[]) => {
     if (!activeSemester) return;
     try {
       const upsertData = records.map(r => ({
@@ -373,7 +373,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         tp_id: r.tpId,
         teknik: r.teknik,
         nilai: r.nilai,
-        nilai_remedial: r.nilaiRemedial
+        nilai_remedial: r.nilaiRemedial,
+        jumlah_soal: r.jumlahSoal,
+        bobot_soal: r.bobotSoal,
+        skor_detail: r.skorDetail
       }));
 
       const { data: savedRecords, error } = await supabase.from('penilaian_sumatif').upsert(upsertData).select();
@@ -384,7 +387,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           const newSumatif = [...prev.penilaianSumatif];
           savedRecords.forEach(saved => {
             const index = newSumatif.findIndex(p => p.id === saved.id);
-            const mapped = { id: saved.id, siswaId: saved.siswa_id, semesterId: saved.semester_id, tpId: saved.tp_id, teknik: saved.teknik, nilai: saved.nilai, nilaiRemedial: saved.nilai_remedial || undefined };
+            const mapped = { id: saved.id, siswaId: saved.siswa_id, semesterId: saved.semester_id, tpId: saved.tp_id, teknik: saved.teknik, nilai: saved.nilai, nilaiRemedial: saved.nilai_remedial || undefined, jumlahSoal: saved.jumlah_soal || undefined, bobotSoal: saved.bobot_soal, skorDetail: saved.skor_detail };
             if (index >= 0) {
               newSumatif[index] = mapped;
             } else {

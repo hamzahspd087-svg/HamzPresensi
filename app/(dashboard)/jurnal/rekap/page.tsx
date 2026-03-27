@@ -126,7 +126,7 @@ export default function RekapJurnalPage() {
                 <th className="px-4 py-3 border print:border-black w-40">Tanggal & Kelas</th>
                 <th className="px-4 py-3 border print:border-black">Materi & Tujuan Pembelajaran</th>
                 <th className="px-4 py-3 border print:border-black">Catatan / Dinamika</th>
-                <th className="px-4 py-3 border print:border-black">Refleksi & Hambatan</th>
+                <th className="px-4 py-3 border print:border-black">Refleksi, Hambatan & Ketidakhadiran</th>
               </tr>
             </thead>
             <tbody>
@@ -161,11 +161,21 @@ export default function RekapJurnalPage() {
                         </div>
                       )}
                       {parsed.solusi && (
-                        <div>
+                        <div className="mb-2">
                           <span className="font-semibold">Solusi:</span><br/>{parsed.solusi}
                         </div>
                       )}
-                      {!parsed.refleksi && !parsed.hambatan && !parsed.solusi && '-'}
+                      {parsed.absentStudents && parsed.absentStudents.length > 0 && (
+                        <div className="mt-2 pt-2 border-t border-gray-200 print:border-black">
+                          <span className="font-semibold text-orange-800 print:text-black">Siswa Tidak Hadir:</span>
+                          <ul className="list-disc list-inside mt-1 text-orange-700 print:text-black">
+                            {parsed.absentStudents.map((s: any, i: number) => (
+                              <li key={i}>{s.name} ({s.status})</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {!parsed.refleksi && !parsed.hambatan && !parsed.solusi && (!parsed.absentStudents || parsed.absentStudents.length === 0) && '-'}
                     </td>
                   </tr>
                 );

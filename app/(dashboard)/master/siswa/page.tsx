@@ -18,6 +18,7 @@ export default function DataSiswa() {
   const [editNisn, setEditNisn] = useState('');
   const [editKelasId, setEditKelasId] = useState('');
   const [editJk, setEditJk] = useState<'L' | 'P'>('L');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,6 +105,16 @@ export default function DataSiswa() {
     XLSX.writeFile(wb, "template_siswa.xlsx");
   };
 
+  const filteredSiswa = data.siswa.filter(siswa => {
+    const searchLower = searchQuery.toLowerCase();
+    const kelas = data.kelas.find(k => k.id === siswa.kelasId);
+    return (
+      siswa.name.toLowerCase().includes(searchLower) ||
+      siswa.nisn.toLowerCase().includes(searchLower) ||
+      (kelas?.name.toLowerCase() || '').includes(searchLower)
+    );
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -114,7 +125,19 @@ export default function DataSiswa() {
           </h1>
           <p className="text-slate-500 text-sm mt-1">Kelola data siswa dan kelasnya.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Cari siswa, NISN, atau kelas..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 pr-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm w-full sm:w-64"
+            />
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
           <button
             onClick={downloadTemplate}
             className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition-colors"
@@ -198,14 +221,14 @@ export default function DataSiswa() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {data.siswa.length === 0 ? (
+              {filteredSiswa.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-8 text-center text-slate-400">
-                    Belum ada data siswa.
+                    {searchQuery ? 'Tidak ada data siswa yang cocok dengan pencarian.' : 'Belum ada data siswa.'}
                   </td>
                 </tr>
               ) : (
-                data.siswa.map((siswa, index) => {
+                filteredSiswa.map((siswa, index) => {
                   const kelas = data.kelas.find(k => k.id === siswa.kelasId);
                   const isEditing = editingId === siswa.id;
 

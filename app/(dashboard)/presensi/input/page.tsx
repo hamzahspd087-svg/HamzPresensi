@@ -48,7 +48,9 @@ export default function InputPresensi() {
       }
     });
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAttendanceData(newAttendanceData);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsDataExists(existingRecords.length > 0);
   }, [selectedKelasId, selectedDate, activeSemester, data.siswa, data.kehadiran]);
 

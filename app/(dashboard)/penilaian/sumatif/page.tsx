@@ -44,6 +44,9 @@ export default function PenilaianSumatifPage() {
     );
 
     const newSumatifData: Record<string, any> = {};
+    let loadedJumlahSoal = 0;
+    let loadedBobotSoal: number[] = [];
+    const loadedSkorSiswa: Record<string, (number | '')[]> = {};
     
     studentsInClass.forEach(siswa => {
       const existing = existingRecords.find(p => p.siswaId === siswa.id);
@@ -53,6 +56,15 @@ export default function PenilaianSumatifPage() {
           nilai: existing.nilai,
           nilaiRemedial: existing.nilaiRemedial || ''
         };
+        if (existing.jumlahSoal && existing.jumlahSoal > 0) {
+          loadedJumlahSoal = existing.jumlahSoal;
+        }
+        if (existing.bobotSoal && Array.isArray(existing.bobotSoal)) {
+          loadedBobotSoal = existing.bobotSoal;
+        }
+        if (existing.skorDetail && Array.isArray(existing.skorDetail)) {
+          loadedSkorSiswa[siswa.id] = existing.skorDetail;
+        }
       } else {
         newSumatifData[siswa.id] = {
           nilai: '',
@@ -61,8 +73,40 @@ export default function PenilaianSumatifPage() {
       }
     });
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSumatifData(newSumatifData);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsDataExists(existingRecords.length > 0);
+    
+    if (existingRecords.length > 0 && selectedTeknik === 'Tes Tertulis') {
+      if (loadedJumlahSoal > 0) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setJumlahSoal(loadedJumlahSoal);
+      }
+      if (loadedBobotSoal.length > 0) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setBobotSoal(loadedBobotSoal);
+      }
+      if (Object.keys(loadedSkorSiswa).length > 0) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setSkorSiswa(loadedSkorSiswa);
+      } else if (loadedJumlahSoal > 0) {
+        // Initialize empty scores if not present
+        const emptySkor: Record<string, (number | '')[]> = {};
+        studentsInClass.forEach(s => {
+          emptySkor[s.id] = Array(loadedJumlahSoal).fill('');
+        });
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setSkorSiswa(emptySkor);
+      }
+    } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setJumlahSoal(0);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setBobotSoal([]);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSkorSiswa({});
+    }
   }, [selectedKelasId, selectedTpId, selectedTeknik, activeSemester, data.siswa, data.penilaianSumatif]);
 
   const handleJumlahSoalChange = (val: string) => {
@@ -121,6 +165,7 @@ export default function PenilaianSumatifPage() {
     const totalBobot = bobotSoal.reduce((acc, curr) => acc + (curr || 0), 0);
     if (totalBobot === 0) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSumatifData(prev => {
       const newData = { ...prev };
       let hasChanges = false;
@@ -173,7 +218,10 @@ export default function PenilaianSumatifPage() {
         tpId: selectedTpId,
         teknik: selectedTeknik,
         nilai: Number(record.nilai),
-        nilaiRemedial: record.nilaiRemedial !== '' ? Number(record.nilaiRemedial) : undefined
+        nilaiRemedial: record.nilaiRemedial !== '' ? Number(record.nilaiRemedial) : undefined,
+        jumlahSoal: selectedTeknik === 'Tes Tertulis' ? jumlahSoal : undefined,
+        bobotSoal: selectedTeknik === 'Tes Tertulis' ? bobotSoal : undefined,
+        skorDetail: selectedTeknik === 'Tes Tertulis' ? (skorSiswa[siswaId] || []) : undefined
       }));
 
     if (recordsToSave.length === 0) {

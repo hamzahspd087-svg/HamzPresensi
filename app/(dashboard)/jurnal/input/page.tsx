@@ -38,7 +38,7 @@ export default function InputJurnalPage() {
 
   const handleAdd = async () => {
     if (date && kelasId && materi.trim()) {
-      const contentObj = { kelasId, materi, dinamika, refleksi, hambatan, solusi };
+      const contentObj = { kelasId, materi, dinamika, refleksi, hambatan, solusi, absentStudents };
       await addJurnal(date, 'Mengajar', JSON.stringify(contentObj));
       resetForm();
       setIsAdding(false);
@@ -49,7 +49,7 @@ export default function InputJurnalPage() {
 
   const handleUpdate = async (id: string) => {
     if (date && kelasId && materi.trim()) {
-      const contentObj = { kelasId, materi, dinamika, refleksi, hambatan, solusi };
+      const contentObj = { kelasId, materi, dinamika, refleksi, hambatan, solusi, absentStudents };
       await updateJurnal(id, { date, type: 'Mengajar', content: JSON.stringify(contentObj) });
       setEditingId(null);
       resetForm();
@@ -97,9 +97,8 @@ export default function InputJurnalPage() {
   };
 
   // Get absent students for selected date and class
-  const absentStudents = useMemo(() => {
-    if (!kelasId || !date || !activeSemester) return [];
-    
+  let absentStudents: any[] = [];
+  if (kelasId && date && activeSemester) {
     // Get all students in the selected class
     const classStudents = data.siswa.filter(s => s.kelasId === kelasId);
     
@@ -111,7 +110,7 @@ export default function InputJurnalPage() {
     );
 
     // Filter students who are NOT 'Hadir'
-    return attendanceRecords
+    absentStudents = attendanceRecords
       .filter(k => k.status !== 'Hadir')
       .map(k => {
         const student = classStudents.find(s => s.id === k.siswaId);
@@ -121,7 +120,7 @@ export default function InputJurnalPage() {
           keterangan: k.keterangan
         };
       });
-  }, [kelasId, date, data.siswa, data.kehadiran, activeSemester]);
+  }
 
   return (
     <div className="space-y-6">
@@ -322,6 +321,22 @@ export default function InputJurnalPage() {
                   <div>
                     <h4 className="font-semibold text-gray-900">5. Solusi dan Rencana</h4>
                     <p className="whitespace-pre-wrap mt-1 bg-gray-50 p-3 rounded-xl border border-gray-100">{parsed.solusi}</p>
+                  </div>
+                )}
+                {parsed.absentStudents && parsed.absentStudents.length > 0 && (
+                  <div>
+                    <h4 className="font-semibold text-orange-800 flex items-center gap-2">
+                      <Users size={16} />
+                      Siswa Tidak Hadir
+                    </h4>
+                    <ul className="list-disc list-inside mt-1 bg-orange-50 p-3 rounded-xl border border-orange-100 text-orange-700">
+                      {parsed.absentStudents.map((student: any, idx: number) => (
+                        <li key={idx}>
+                          <span className="font-medium">{student.name}</span> - {student.status} 
+                          {student.keterangan ? ` (${student.keterangan})` : ''}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
               </div>

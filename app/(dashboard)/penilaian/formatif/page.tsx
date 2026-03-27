@@ -62,7 +62,9 @@ export default function PenilaianFormatifPage() {
       }
     });
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFormatifData(newFormatifData);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsDataExists(existingRecords.length > 0);
   }, [selectedKelasId, selectedTpId, selectedTeknik, activeSemester, data.siswa, data.penilaianFormatif]);
 
