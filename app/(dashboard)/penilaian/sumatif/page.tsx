@@ -218,10 +218,10 @@ export default function PenilaianSumatifPage() {
         tpId: selectedTpId,
         teknik: selectedTeknik,
         nilai: Number(record.nilai),
-        nilaiRemedial: record.nilaiRemedial !== '' ? Number(record.nilaiRemedial) : undefined,
-        jumlahSoal: selectedTeknik === 'Tes Tertulis' ? jumlahSoal : undefined,
-        bobotSoal: selectedTeknik === 'Tes Tertulis' ? bobotSoal : undefined,
-        skorDetail: selectedTeknik === 'Tes Tertulis' ? (skorSiswa[siswaId] || []) : undefined
+        nilaiRemedial: record.nilaiRemedial !== '' ? Number(record.nilaiRemedial) : null,
+        jumlahSoal: selectedTeknik === 'Tes Tertulis' ? jumlahSoal : null,
+        bobotSoal: selectedTeknik === 'Tes Tertulis' ? bobotSoal : null,
+        skorDetail: selectedTeknik === 'Tes Tertulis' ? (skorSiswa[siswaId] || []) : null
       }));
 
     if (recordsToSave.length === 0) {

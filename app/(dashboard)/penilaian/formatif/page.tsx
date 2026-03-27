@@ -91,9 +91,9 @@ export default function PenilaianFormatifPage() {
       tpId: selectedTpId,
       teknik: selectedTeknik,
       nilai: record.nilai,
-      umpanBalik: selectedTeknik === 'Observasi' ? record.umpanBalik : undefined,
-      halPenting: selectedTeknik === 'CATs' ? record.halPenting : undefined,
-      halBingung: selectedTeknik === 'CATs' ? record.halBingung : undefined
+      umpanBalik: selectedTeknik === 'Observasi' ? record.umpanBalik : null,
+      halPenting: selectedTeknik === 'CATs' ? record.halPenting : null,
+      halBingung: selectedTeknik === 'CATs' ? record.halBingung : null
     }));
 
     try {

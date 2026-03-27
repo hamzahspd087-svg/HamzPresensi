@@ -63,10 +63,10 @@ type DataContextType = {
   saveKehadiranBatch: (records: { id?: string, date: string, siswaId: string, status: Kehadiran['status'], keterangan: string }[]) => Promise<void>;
   addPenilaianFormatif: (siswaId: string, tpId: string, teknik: PenilaianFormatif['teknik'], nilai: PenilaianFormatif['nilai'], umpanBalik?: string, halPenting?: string, halBingung?: string) => Promise<void>;
   updatePenilaianFormatif: (id: string, updates: Partial<PenilaianFormatif>) => Promise<void>;
-  savePenilaianFormatifBatch: (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianFormatif['teknik'], nilai: PenilaianFormatif['nilai'], umpanBalik?: string, halPenting?: string, halBingung?: string }[]) => Promise<void>;
+  savePenilaianFormatifBatch: (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianFormatif['teknik'], nilai: PenilaianFormatif['nilai'], umpanBalik?: string | null, halPenting?: string | null, halBingung?: string | null }[]) => Promise<void>;
   addPenilaianSumatif: (siswaId: string, tpId: string, teknik: PenilaianSumatif['teknik'], nilai: number) => Promise<void>;
   updatePenilaianSumatif: (id: string, updates: Partial<PenilaianSumatif>) => Promise<void>;
-  savePenilaianSumatifBatch: (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianSumatif['teknik'], nilai: number, nilaiRemedial?: number, jumlahSoal?: number, bobotSoal?: any, skorDetail?: any }[]) => Promise<void>;
+  savePenilaianSumatifBatch: (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianSumatif['teknik'], nilai: number, nilaiRemedial?: number | null, jumlahSoal?: number | null, bobotSoal?: any | null, skorDetail?: any | null }[]) => Promise<void>;
   addJurnal: (date: string, type: Jurnal['type'], content: string) => Promise<void>;
   updateJurnal: (id: string, updates: Partial<Jurnal>) => Promise<void>;
   deleteKelas: (id: string) => Promise<void>;
@@ -324,20 +324,25 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const savePenilaianFormatifBatch = async (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianFormatif['teknik'], nilai: PenilaianFormatif['nilai'], umpanBalik?: string, halPenting?: string, halBingung?: string }[]) => {
+  const savePenilaianFormatifBatch = async (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianFormatif['teknik'], nilai: PenilaianFormatif['nilai'], umpanBalik?: string | null, halPenting?: string | null, halBingung?: string | null }[]) => {
     if (!activeSemester) return;
     try {
-      const upsertData = records.map(r => ({
-        ...(r.id ? { id: r.id } : {}),
-        siswa_id: r.siswaId,
-        semester_id: activeSemester.id,
-        tp_id: r.tpId,
-        teknik: r.teknik,
-        nilai: r.nilai,
-        umpan_balik: r.umpanBalik,
-        hal_penting: r.halPenting,
-        hal_bingung: r.halBingung
-      }));
+      const upsertData = records.map(r => {
+        const row: any = {
+          siswa_id: r.siswaId,
+          semester_id: activeSemester.id,
+          tp_id: r.tpId,
+          teknik: r.teknik,
+          nilai: r.nilai,
+          umpan_balik: r.umpanBalik !== undefined ? r.umpanBalik : null,
+          hal_penting: r.halPenting !== undefined ? r.halPenting : null,
+          hal_bingung: r.halBingung !== undefined ? r.halBingung : null
+        };
+        if (r.id) {
+          row.id = r.id;
+        }
+        return row;
+      });
 
       const { data: savedRecords, error } = await supabase.from('penilaian_formatif').upsert(upsertData).select();
       if (error) throw error;
@@ -363,21 +368,26 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const savePenilaianSumatifBatch = async (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianSumatif['teknik'], nilai: number, nilaiRemedial?: number, jumlahSoal?: number, bobotSoal?: any, skorDetail?: any }[]) => {
+  const savePenilaianSumatifBatch = async (records: { id?: string, siswaId: string, tpId: string, teknik: PenilaianSumatif['teknik'], nilai: number, nilaiRemedial?: number | null, jumlahSoal?: number | null, bobotSoal?: any | null, skorDetail?: any | null }[]) => {
     if (!activeSemester) return;
     try {
-      const upsertData = records.map(r => ({
-        ...(r.id ? { id: r.id } : {}),
-        siswa_id: r.siswaId,
-        semester_id: activeSemester.id,
-        tp_id: r.tpId,
-        teknik: r.teknik,
-        nilai: r.nilai,
-        nilai_remedial: r.nilaiRemedial,
-        jumlah_soal: r.jumlahSoal,
-        bobot_soal: r.bobotSoal,
-        skor_detail: r.skorDetail
-      }));
+      const upsertData = records.map(r => {
+        const row: any = {
+          siswa_id: r.siswaId,
+          semester_id: activeSemester.id,
+          tp_id: r.tpId,
+          teknik: r.teknik,
+          nilai: r.nilai,
+          nilai_remedial: r.nilaiRemedial !== undefined ? r.nilaiRemedial : null,
+          jumlah_soal: r.jumlahSoal !== undefined ? r.jumlahSoal : null,
+          bobot_soal: r.bobotSoal !== undefined ? r.bobotSoal : null,
+          skor_detail: r.skorDetail !== undefined ? r.skorDetail : null
+        };
+        if (r.id) {
+          row.id = r.id;
+        }
+        return row;
+      });
 
       const { data: savedRecords, error } = await supabase.from('penilaian_sumatif').upsert(upsertData).select();
       if (error) throw error;
@@ -398,7 +408,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         });
       }
     } catch (error) {
-      console.error('Error saving penilaian sumatif batch:', error);
+      console.error('Error saving penilaian sumatif batch:', JSON.stringify(error, null, 2), error);
       throw error;
     }
   };
